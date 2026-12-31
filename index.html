@@ -24,6 +24,8 @@ button:hover{background:#edf4ed}button.primary{background:#284b43;color:white;bo
 #tabs button{flex:1;white-space:nowrap;font-size:14px;padding:13px 10px;background:transparent;border:0;border-radius:9px 9px 0;color:#53645a}
 #tabs button:hover{background:#ffffff90}#tabs button[aria-selected=true]{background:white;color:#203e37;box-shadow:inset 0 3px #52806c}
 #tabs span{margin-left:8px;font-weight:400}#tabs button:focus-visible{outline:2px solid #284b43;outline-offset:-3px}
+#output:has(#save:enabled){scroll-margin-top:12px;min-height:calc(100vh - 48px)}
+#output:has(#save:enabled) #preview{max-height:max(52vh, calc(100vh - 330px))}
 #preview{overflow:auto;max-height:52vh;border:1px solid #e4e9e3;border-radius:6px}
 #caption{padding:14px 0;font-size:14px}#empty{padding:28px;text-align:center}
 table{border-spacing:0;text-align:left;font-size:14px;min-width:100%}
@@ -44,7 +46,7 @@ details{margin-top:22px;color:#53645a}summary{cursor:pointer;font-weight:600;col
 <section><div class="bar"><h2>Input files</h2><button id="reset">Reset</button></div>
 <div class="grid"></div>
 <div class="actions"><p id="msg" role="status">Choose both Excel files to begin.</p><button class="primary" id="run" disabled>Match transactions →</button></div></section>
-<section><div class="bar"><h2>Output workbook</h2><button id="save" class="primary" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download Excel</button></div>
+<section id="output"><div class="bar"><h2>Output workbook</h2><button id="save" class="primary" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download Excel</button></div>
 <div id="tabs" role="tablist" aria-label="Worksheets"></div>
 <div id="panel" role="tabpanel">
 <p id="caption" aria-live="polite"></p>
@@ -251,7 +253,9 @@ run.onclick=async()=>{
  const inputs=await Promise.all(files.map(read));if(current!==version)return;
  const groups=reconcile(...inputs);result=exportBook(groups);
  sheets=groups;showSheet(Math.max(0,groups.findIndex(rows=>rows.length)));
- save.disabled=false
+ save.disabled=false;
+ tabs[active].focus({preventScroll:true});
+ $('#output').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  }catch(e){if(current===version){msg.className='error';msg.textContent=e.message}}
  finally{if(current===version)run.disabled=false}
 };
